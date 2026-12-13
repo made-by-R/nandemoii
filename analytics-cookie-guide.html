@@ -1,0 +1,83 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>アクセス解析の裏側とCookieの仕組み｜計測タグをDevToolsで確かめる｜萬洋紹介館</title><meta name="description" content="計測タグは何を送り、Cookieは何を覚えるのか。通信と識別の図解、DevToolsの検証手順、同意・追跡防止の違い、人数や読了率を測る限界を解説します。"><link rel="canonical" href="https://11gor.com/analytics-cookie-guide"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/article-library.css"><script src="/site-analytics.js" defer></script><meta property="og:title" content="アクセス解析の裏側とCookieの仕組み｜計測タグをDevToolsで確かめる"><meta property="og:description" content="計測タグは何を送り、Cookieは何を覚えるのか。通信と識別の図解、DevToolsの検証手順、同意・追跡防止の違い、人数や読了率を測る限界を解説します。"><meta property="og:type" content="article"><meta property="og:url" content="https://11gor.com/analytics-cookie-guide"><meta property="og:image" content="https://11gor.com/og-image.png"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"アクセス解析の裏側とCookieの仕組み｜計測タグをDevToolsで確かめる","description":"計測タグは何を送り、Cookieは何を覚えるのか。通信と識別の図解、DevToolsの検証手順、同意・追跡防止の違い、人数や読了率を測る限界を解説します。","datePublished":"2026-12-13","dateModified":"2026-12-13","inLanguage":"ja","articleSection":"テクノロジー・開発","image":"https://11gor.com/og-image.png","author":{"@type":"Organization","name":"萬洋紹介館","url":"https://11gor.com/about","logo":"https://11gor.com/og-image.png"},"mainEntityOfPage":"https://11gor.com/analytics-cookie-guide"}</script>
+  <!-- OGP / social cards -->
+  <meta property="og:site_name" content="萬洋紹介館">
+  <meta name="twitter:title" content="アクセス解析の裏側とCookieの仕組み｜計測タグをDevToolsで確かめる">
+  <meta name="twitter:description" content="計測タグは何を送り、Cookieは何を覚えるのか。通信と識別の図解、DevToolsの検証手順、同意・追跡防止の違い、人数や読了率を測る限界を解説します。">
+  <meta name="twitter:image" content="https://11gor.com/og-image.png">
+<meta property="og:image:alt" content="萬洋紹介館">
+<meta name="twitter:image:alt" content="萬洋紹介館">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="stylesheet" href="/article-covers.css">
+<link rel="stylesheet" href="/library-theme.css"></head><body><header class="site-header"><div class="header-inner"><div class="site-title"><a href="/">萬洋紹介館</a></div><p class="site-description">日常の疑問を、具体例と小さな道具で解く。</p></div><nav class="global-nav" aria-label="メイン"><ul><li><a href="/">ホーム・記事一覧</a></li><li><a href="/speed-calculator">通信速度計算機</a></li><li><a href="/about">当サイトについて</a></li><li><a href="/contact">お問い合わせ</a></li></ul></nav></header><main class="library-main" style="--topic-color:#426b79"><article>
+<nav aria-label="パンくず"><a href="/">ホーム</a> ／ <a href="/topics-tech">テクノロジー・開発</a></nav>
+<h1>アクセス解析の裏側とCookieの仕組み｜計測タグをDevToolsで確かめる</h1>
+<p class="library-meta">編集：萬洋紹介館 ｜ 作成・資料確認：<time datetime="2026-12-13">2026年12月13日</time></p>
+<p class="library-intro">noteから来てくれた方、こんにちは！ネットのあれこれ紹介屋さんです。ページの裏側にいる「透明な観測員」を、今度はブラウザーの窓から見てみましょう。アクセス解析は、届いたイベントを数える仕組み。人間の行動を漏れなく見通す装置ではありません。</p>
+<div class="library-map" aria-label="この記事の3つのポイント"><div><b>01</b><strong>送る</strong><span>タグと通信</span></div><div><b>02</b><strong>つなぐ</strong><span>Cookieと識別子</span></div><div><b>03</b><strong>確かめる</strong><span>DevToolsと限界</span></div></div>
+<nav class="library-toc" aria-label="目次"><strong>この記事の内容</strong><ol>
+<li><a href="#flow">計測タグからレポートまで</a></li><li><a href="#cookie">Cookieでリピーターを見分ける仕組み</a></li><li><a href="#limits">わかること・わからないこと</a></li><li><a href="#privacy">「追跡を許可しない」の違い</a></li><li><a href="#inspect">DevToolsで通信とCookieを観察する</a></li><li><a href="#practice">自分のブラウザーだけでできる小さな実験</a></li><li><a href="#operator">運営者が確認すること</a></li></ol></nav>
+<section aria-labelledby="flow"><h2 id="flow">1. 計測タグからレポートまで</h2>
+<p>計測タグは、ページ表示や設定されたクリックなどを「イベント」に変えるプログラムです。画像の読み込み要求で知らせるトラッキングピクセルもありますが、すべての解析が1ピクセル画像で動くわけではありません。JavaScriptからHTTPリクエストを送り、サーバー側で集計する方法も使われます。</p>
+<figure><div class="library-map"><div><b>①</b><strong>ブラウザー</strong><span>ページを開く → タグが動く → イベントを作る</span></div><div><b>②</b><strong>HTTP通信 →</strong><span>イベント名・ページ情報・識別子などを送る</span></div><div><b>③</b><strong>解析サーバー</strong><span>受信 → 処理・集計 → レポート</span></div></div><figcaption class="library-caption">図1：一般的なブラウザー計測の流れ。途中で同意設定・通信失敗・ブロックなどの影響を受けます。図は当サイト作成。</figcaption></figure>
+<p>たとえば <code>page_view</code> はページ表示を表すイベント名です。送信には画像要求、fetch、<a href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon">sendBeacon</a>などが使われます。送信のタイミングは実装によって異なり、まとめて送る場合もあります。「0.1秒ごとに必ず報告」という共通ルールはありません。</p>
+<p>タグが読み込まれたこと、通信が届いたこと、レポートに反映されたことは別の段階です。また、サイトを配信するサーバーのアクセスログは、ブラウザー内のタグとは別に残ることがあります。</p></section>
+<section aria-labelledby="cookie"><h2 id="cookie">2. Cookieでリピーターを見分ける仕組み</h2>
+<p>Cookieは、ブラウザーがサイトに関連付けて保存する小さなデータです。ログイン状態や設定にも使われます。Cookieそのものが動き回って履歴を集めるのではなく、プログラムやサーバーがその値を利用します。<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies">MDNのCookie解説</a>では、保存・送信の仕組みと属性を確認できます。</p>
+<figure><pre>初回：ブラウザーA → 識別子「A123」を保存 → イベントに関連付ける
+再訪：ブラウザーA → 同じ「A123」を利用 → 継続した利用と判断する材料に
+削除：Cookieを消す → 新しい識別子「B456」 → 別の利用者に見える場合も
+別端末：同じ人のスマホ → 別の識別子 → 人数が分かれる場合も</pre><figcaption class="library-caption">図2：識別子は説明用の架空の値です。Cookieだけでは「同じ人」を証明できません。</figcaption></figure>
+<p>GA4では通常、<code>_ga</code> がユーザーの区別、<code>_ga_…</code> がセッション状態の維持に使われます。これはファーストパーティCookieです。ログインに基づくUser-IDなど別の識別方法もあり、レポートの人数はCookieの個数と常に一致するわけではありません。保存期限も設定やブラウザー制限で変わります。<a href="https://support.google.com/analytics/answer/11397207">Google公式：GA4のCookie利用</a></p>
+<p>ファーストパーティ／サードパーティの違いは、閲覧中のサイトとの関係です。外部のJavaScriptを使っていても、閲覧中のサイト側にCookieを保存する場合があります。「外部サービスだから必ずサードパーティCookie」とは言えません。さらに、Cookieが自動送信される範囲はDomain・Pathなどで制限されます。GAのタグが識別子を読み、解析先へのデータに含める動作と、ブラウザーがCookieヘッダーを付ける動作は区別しましょう。</p></section>
+<section aria-labelledby="limits"><h2 id="limits">3. アクセス解析でわかること・わからないこと</h2>
+<div class="library-table"><table><thead><tr><th scope="col">見ている数字</th><th scope="col">意味と限界</th></tr></thead><tbody>
+<tr><th scope="row">ページ表示数</th><td>届いた表示イベントの集計。再読み込みや二重設置で増え、拒否・遮断・失敗で減ることがあります。</td></tr>
+<tr><th scope="row">ユーザー数</th><td>識別のルールに基づく数。同じ人の複数端末やCookie削除、共有端末などの影響を受けます。</td></tr>
+<tr><th scope="row">クリック数</th><td>設定した対象のイベント数。すべてのボタンが自動計測されるわけではなく、クリックだけで購入や満足は証明できません。</td></tr>
+<tr><th scope="row">スクロール</th><td>GA4拡張計測では、ページの縦方向90%が初めて表示された際のイベントが基本。文章を読んだ・理解した証拠ではありません。</td></tr>
+<tr><th scope="row">エンゲージメント時間</th><td>GA4ではWebページにフォーカスがある時間などを測ります。開いていた全時間や集中して読んだ時間と同一ではありません。</td></tr>
+<tr><th scope="row">流入元・端末</th><td>参照元や取得できる端末情報などが材料。アプリやプライバシー設定で情報が欠け、機種・年齢まで必ずわかるものではありません。</td></tr>
+</tbody></table></div>
+<p>スクロールと自動計測の条件は<a href="https://support.google.com/analytics/answer/9216061?hl=en">Google公式の拡張計測イベント</a>、時間の定義は<a href="https://support.google.com/analytics/answer/11109416?hl=en">ユーザーエンゲージメント</a>で確認できます。設定が有効であることが前提です。</p>
+<p>たとえば説明用に、表示イベントが120件、識別されたユーザーが80件あっても「80人が120回読了」とは言えません。さらに推定による補完、フィルター、処理の遅延などが入るレポートもあります。数字を比較するときは、期間だけでなく同意率・タグ設定・集計条件の変更も記録します。</p></section>
+<section aria-labelledby="privacy"><h2 id="privacy">4. 「追跡を許可しない」は一つの機能ではない</h2>
+<div class="library-table"><table><thead><tr><th scope="col">仕組み</th><th scope="col">何を制御するか</th></tr></thead><tbody>
+<tr><th scope="row">サイトの同意バナー</th><td>サイトが選択を受け取り、タグや保存を制御。表示しただけでは通信は止まりません。</td></tr>
+<tr><th scope="row">Safariの追跡防止（ITP）</th><td>サイトをまたぐ追跡に制限を加えるブラウザーの機能。Cookieの利用や保存期間などに影響します。</td></tr>
+<tr><th scope="row">iPhoneのアプリの追跡許可（ATT）</th><td>他社のアプリやWebサイトをまたぐ広告目的などの追跡について、アプリに許可を求めさせる仕組み。Webの全通信を止めるスイッチではありません。</td></tr>
+</tbody></table></div>
+<p>Safariの詳細は<a href="https://webkit.org/tracking-prevention/">WebKitの追跡防止解説</a>、ATTは<a href="https://support.apple.com/en-us/102420">Appleのアプリ追跡の説明</a>が一次情報です。ブラウザーやOS、設定によって結果は変わります。</p>
+<p>Googleの同意モードにも差があります。基本実装では同意前のタグ読み込みを止めます。高度な実装では、拒否状態でもCookieを使わないpingが送られる場合があります。つまり<strong>Cookieがないことと、通信がないことは別</strong>です。同意モード自体は同意バナーではありません。<a href="https://developers.google.com/tag-platform/security/guides/consent">Google公式：同意モードの設定</a>を確認してください。</p>
+<p>「名前を送っていないから完全に匿名」とも限りません。識別子や閲覧情報の扱いには注意が必要です。特にURL、ページタイトル、検索語、フォーム入力にメールアドレスなどが混ざると、意図せず送られることがあります。<a href="https://support.google.com/analytics/answer/6366371?hl=en">Googleは個人を特定できる情報（PII）を送らないよう求めています</a>。技術設定だけで適法性が決まるわけではなく、必要な対応は利用地域・目的・データによって異なります。</p></section>
+<section aria-labelledby="inspect"><h2 id="inspect">5. DevToolsで通信とCookieを観察する</h2>
+<p>PC版Chromeを例にします。自分のサイトか観察してよいページを使い、ブラウザーのバージョン・拡張機能・同意状態を記録してください。以下は再現手順と期待する観察点であり、当サイトの本番GA4レポートを実測した結果ではありません。</p>
+<ol><li>ページを開き、右クリックの「検証」からDevToolsを表示します。<strong>Network</strong>を選び、記録ボタンが有効であることを確認して再読み込みします。種類はまず<strong>All</strong>にします。Fetch/XHRだけでは画像や他の種類の要求を見落とします。</li>
+<li>フィルターに <code>collect</code> や <code>google-analytics</code> を入れます。GA4の要求が見つからなければフィルターを外し、送信先ドメインとInitiator（発生元）を確認します。独自の送信先を使う実装もあります。</li>
+<li>対象リクエストを選び、HeadersのURL・ステータス、Payloadやクエリ文字列を確認します。イベント名やページ情報が見える場合があります。項目名や送信形式は変わるので、同じ表示になるとは限りません。</li>
+<li><strong>Application → Storage → Cookies</strong>で対象サイトを選びます。<code>_ga</code>などの名前、Domain、Path、有効期限を確認します。存在は保存の証拠であり、現在の送信や管理画面での採用まで証明しません。</li>
+<li>同意バナーがある検証用サイトでは、新しいブラウザープロファイルなど条件を分けて、拒否時・許可時の通信とCookieを比較します。既存Cookieが残る場合もあるため、保存と利用を混同しないようにします。</li></ol>
+<p>操作の詳細はChrome公式の<a href="https://developer.chrome.com/docs/devtools/network/">Networkパネル</a>と<a href="https://developer.chrome.com/docs/devtools/application/cookies/">Cookieの表示・編集</a>を参照してください。HARや画面キャプチャには識別子・URL・認証情報が含まれ得るため、そのまま公開しないでください。</p>
+<pre>記録例（記入用。実測値ではありません）
+日時／ブラウザー版：
+対象URL／同意の選択／拡張機能：
+通信の送信先・イベント名・ステータス：
+Cookie名・Domain・保存の有無（値は共有しない）：
+前後で変えた条件：
+観察できたこと／まだ証明できないこと：</pre>
+<p>リクエストが見えない場合は、開発者ツールを開く前に送信済み、タグの未設定、拒否、拡張機能、通信失敗などを順番に切り分けます。成功ステータスが見えても、レポート反映を保証しません。管理権限がある場合だけ、GA4のRealtimeや適切に設定したDebugViewで次の段階を確かめます。</p></section>
+<section aria-labelledby="practice"><h2 id="practice">6. 自分のブラウザーだけでできる小さな実験</h2>
+<p>解析サービスの設定がなくても、保存の仕組みは観察できます。自分で管理するテスト用のHTTP(S)ページで、Application → Cookiesの空行に次のCookieを追加します。本番のログインCookieや既存の解析Cookieは変更しません。</p>
+<pre>Name: learning_cookie_demo
+Value: visit-a
+Domain / Path: テストページのホスト / /
+Expires: セッションのまま</pre>
+<ol><li>再読み込み後も値が残るか確認します。「保存」と「ページの読み込み」は別の動作だとわかります。</li><li>Networkのページ本体の要求を開き、Request HeadersのCookie、またはCookies欄にこの名前があるか確認します。対象ホスト・パスなどの条件が合えば送られます。</li><li>このCookieだけを削除して再読み込みし、名前が要求から消えるか確認します。テスト終了後も残さないようにします。</li></ol>
+<p>これはCookieの保存・送信を確かめる実験です。GA4の再訪判定を再現するものではありません。テスト先サーバーにはCookieが届く可能性があるため、値に個人情報を入れないでください。Cookieを消しても、すでに送ったサーバー側の記録が消えるわけではありません。</p></section>
+<section aria-labelledby="operator"><h2 id="operator">7. 運営者は「何を知りたいか」から設定する</h2>
+<ul><li>改善したい点を決め、必要なイベントだけを計測する。フォームの内容を丸ごと送らない。</li><li>タグの二重設置、クリック対象、URLやタイトルへの個人情報の混入を確認する。</li><li>同意の選択と実際の保存・送信が一致するかを、拒否・許可の両方で確認する。</li><li>収集目的・送信先・保存期間・無効化の方法を案内し、設定変更日を記録する。</li><li>人数や読了を断定せず、欠測や推定を踏まえて改善前後を比較する。</li></ul>
+<p>11gor.comの既存共通スクリプトには、Googleタグの読み込みと広告リンクのクリック計測が実装されています。本記事の追加で新たな追跡機能は加えていません。管理画面の拡張計測設定やレポートの数値までは、本記事では確認していません。サイト固有の取り扱いは<a href="/privacy">プライバシーポリシー</a>をご覧ください。</p>
+<p>「透明な観測員」が見ているのは、届いた情報の一部です。保存、通信、集計を分けて見ると、便利さも限界もぐっと理解しやすくなります。最後までありがとう！あじっす！</p></section>
+<section class="library-sources"><h2>出典・編集について</h2><p>2026年12月13日にGoogle、Apple、WebKit、Chrome、MDNの公式資料を確認し、該当箇所からリンクしています。図解・架空の識別子・記録例・検証手順は当サイト編集。製品の設定や画面は変更されることがあります。</p><p><a href="/about">運営者・編集方針</a> ／ <a href="/contact">内容の訂正・お問い合わせ</a></p></section>
+<section class="library-related"><h2>あわせて読みたい</h2><ul><li><a href="/website-publish-check">サイト更新が反映されないときの確認</a></li><li><a href="/http-status-first-check">404・403・500の違い</a></li><li><a href="/search-indexing-check">記事がGoogle検索に出ないときの調べ方</a></li></ul><p><a href="/topics-tech">テクノロジー・開発の記事一覧</a></p></section>
+</article></main><footer class="site-footer"><div class="footer-links"><a href="/">記事一覧</a><a href="/about">運営者・編集方針</a><a href="/privacy">プライバシーポリシー</a><a href="/contact">お問い合わせ</a></div><p>© 2026 萬洋紹介館</p></footer></body></html>
