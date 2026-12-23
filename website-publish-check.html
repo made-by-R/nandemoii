@@ -16,11 +16,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="stylesheet" href="/article-covers.css">
-<link rel="stylesheet" href="/library-theme.css"><style>body .site-footer.gor-footer{box-sizing:border-box;display:block;clear:both;width:100%;height:auto;padding:26px 16px;background:#453124;color:#fff5e5;text-align:center;font:14px/1.8 system-ui,sans-serif;overflow-wrap:anywhere}.site-footer.gor-footer .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:10px auto}.site-footer.gor-footer .footer-links a{color:#ffe4bc;margin:0;text-decoration:underline;text-underline-offset:3px}.site-footer.gor-footer p,.site-footer.gor-footer small{color:inherit;margin:5px auto}</style><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"GitHubを更新したのにサイトが変わらないときの確認手順","description":"保存、デプロイ、公開URLを分けて確認する切り分け手順と確認記録メーカー。","datePublished":"2026-09-21","dateModified":"2026-12-23","inLanguage":"ja","articleSection":"テクノロジー・開発","image":"https://11gor.com/images/og/website-publish-check.png","author":{"@type":"Organization","name":"萬洋紹介館","url":"https://11gor.com/about"},"mainEntityOfPage":"https://11gor.com/website-publish-check"}</script></head>
+<link rel="stylesheet" href="/library-theme.css"><style>body .site-footer.gor-footer{box-sizing:border-box;display:block;clear:both;width:100%;height:auto;padding:26px 16px;background:#453124;color:#fff5e5;text-align:center;font:14px/1.8 system-ui,sans-serif;overflow-wrap:anywhere}.site-footer.gor-footer .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:10px auto}.site-footer.gor-footer .footer-links a{color:#ffe4bc;margin:0;text-decoration:underline;text-underline-offset:3px}.site-footer.gor-footer p,.site-footer.gor-footer small{color:inherit;margin:5px auto}</style><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"GitHubを更新したのにサイトが変わらないときの確認手順","description":"保存、デプロイ、公開URLを分けて確認する切り分け手順と確認記録メーカー。","datePublished":"2026-09-21","dateModified":"2026-12-24","inLanguage":"ja","articleSection":"テクノロジー・開発","image":"https://11gor.com/images/og/website-publish-check.png","author":{"@type":"Organization","name":"萬洋紹介館","url":"https://11gor.com/about"},"mainEntityOfPage":"https://11gor.com/website-publish-check"}</script></head>
 <body><header class="site-header"><div class="header-inner"><div class="site-title"><a href="/">萬洋紹介館</a></div><p class="site-description">日常の疑問を、具体例と小さな道具で解く。</p></div><nav class="global-nav" aria-label="メイン"><ul><li><a href="/">ホーム・記事一覧</a></li><li><a href="/speed-calculator">通信速度計算機</a></li><li><a href="/about">当サイトについて</a></li><li><a href="/contact">お問い合わせ</a></li></ul></nav></header>
 <main class="guide-main"><article><h1>GitHubを更新したのにサイトが変わらないときの確認手順</h1>
 <figure class="article-cover"><img src="/images/og/website-publish-check.png" width="1200" height="630" alt="GitHubを更新したのにサイトが変わらないときの確認手順の記事表紙" decoding="async" fetchpriority="high"></figure>
-<p class="meta">執筆・編集：萬洋紹介館　公開：<time datetime="2026-09-21">2026年9月21日</time>　更新：<time datetime="2026-12-23">2026年12月23日</time></p>
+<p class="meta">執筆・編集：萬洋紹介館　公開：<time datetime="2026-09-21">2026年9月21日</time>　更新：<time datetime="2026-12-24">2026年12月24日</time></p>
 <p class="intro">GitHubに新しいファイルがあっても、公開ドメインにその内容が配信された証拠にはなりません。「保存した変更」「配信した版」「実際に開いたURL」を順に照合すると、どこで止まったかを整理できます。</p><p>当サイト11gor.comは、HTML・CSS・JavaScriptをGitHubで管理し、Cloudflare Workersで配信する構成です。この構成を例に、更新確認の手順をまとめます。以下は確認方法の解説であり、すべての障害を実機で再現した検証報告ではありません。</p>
 <nav class="toc" aria-label="目次"><strong>目次</strong><ol><li><a href="#save">GitHubの保存先を確かめる</a></li><li><a href="#deploy">デプロイした版を照合する</a></li><li><a href="#url">公開URLの本文を確認する</a></li><li><a href="#links">リンクとエラーページを確認する</a></li><li><a href="#verify-lab">確認記録メーカー</a></li><li><a href="#record">確認記録を残す</a></li></ol></nav>
 <h2 id="save">1. 変更が入ったブランチとファイルを確認する</h2><p>まずGitHubで、変更したファイルの本文が期待どおりになっているかを開いて確認します。次に、その変更が公開用のブランチに入っているかを確かめます。作業用ブランチやプルリクエストにしか変更がなければ、公開ブランチからの自動配信には含まれない場合があります。</p><p>確認に使うのは、ファイル名だけでなく、変更が入ったコミットの識別子です。同じファイルが複数のブランチに存在していても、本文が同じとは限りません。「新しい記事のタイトル」「直した一文」など、見分けられる内容を1つ選んでおきます。</p>
@@ -29,10 +29,39 @@
 <p>キャッシュも候補ですが、最初からキャッシュだけを原因と決めつけないことが大切です。更新した本文がサーバーから届いているかを先に確認し、それからブラウザーの再読み込みやキャッシュ設定を調べます。</p>
 <h2 id="links">4. 正常ページだけでなく、存在しないURLも見る</h2><p>記事が開けたら、ホーム、関連記事、お問い合わせ、プライバシーポリシーのリンクを順に確認します。リンク文字があっても、移動先が「#」だけなら目的のページには進めません。</p><p>存在しないURLについては、本文が空の成功ページを返すより、ページが見つからないことと戻り先を伝えるほうが、訪問者が迷いにくくなります。HTTPの404は、要求されたリソースが見つからないことを示す応答です。意味と扱いは<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/404">MDNの404解説</a>を参照してください。</p>
 <h2 id="verify-lab">5. 公開確認記録メーカー</h2><p>公開URLとコミットIDを入力し、実際に確認した項目だけを選んでください。結果は「GitHub反映」「デプロイ」「公開画面」を分けて表示します。入力内容はブラウザー内だけで処理し、送信・保存しません。</p>
-<section class="verify-lab" aria-labelledby="verify-title"><h3 id="verify-title">今回の公開確認を記録する</h3><form id="verify-form" novalidate><label for="verify-url">公開URL</label><input id="verify-url" name="url" type="url" inputmode="url" placeholder="https://example.com/article" required><label for="verify-sha">コミットID（7〜40文字の16進数）</label><input id="verify-sha" name="sha" type="text" inputmode="text" autocomplete="off" minlength="7" maxlength="40" pattern="[0-9a-fA-F]{7,40}" placeholder="例：1a2b3c4" required><fieldset><legend>実際に確認した項目</legend><label class="check-row"><input type="checkbox" name="check" value="deploy"> 対象コミットのデプロイ成功を確認した</label><label class="check-row"><input type="checkbox" name="check" value="content"> 公開URLで変更後の本文を確認した</label><label class="check-row"><input type="checkbox" name="check" value="nav"> トップまたは関連記事から移動できた</label><label class="check-row"><input type="checkbox" name="check" value="missing"> 存在しないURLが404相当になることを確認した</label></fieldset><button type="submit">確認記録を作る</button></form><output id="verify-result" for="verify-url verify-sha" role="status" aria-live="polite">URLとコミットIDを入力し、確認済みの項目を選んでください。</output></section>
+<section class="verify-lab" aria-labelledby="verify-title">
+<h3 id="verify-title">今回の公開確認を記録する</h3>
+<p id="verify-fallback">入力欄が表示されない場合は、下の手書き用テンプレートを使ってください。</p>
+<form id="verify-form" autocomplete="off" hidden novalidate>
+  <label for="verify-url">公開URL</label>
+  <input id="verify-url" type="url" inputmode="url" placeholder="https://example.com/article" required>
+  <label for="verify-sha">コミットID（7〜40文字の16進数）</label>
+  <input id="verify-sha" type="text" minlength="7" maxlength="40" pattern="[0-9a-fA-F]{7,40}" placeholder="例：1a2b3c4" required>
+  <fieldset><legend>実際に確認した項目</legend>
+    <label class="check-row"><input type="checkbox" value="github"> GitHubの公開用ブランチに変更が入ったことを確認した</label>
+    <label class="check-row"><input type="checkbox" value="deploy"> 対象コミットのデプロイ成功を確認した</label>
+    <label class="check-row"><input type="checkbox" value="content"> 公開URLで変更後の本文を確認した</label>
+    <label class="check-row"><input type="checkbox" value="nav"> トップまたは関連記事から移動できた</label>
+    <label class="check-row"><input type="checkbox" value="missing"> 存在しないURLでHTTP 404を確認した</label>
+  </fieldset>
+  <button type="submit">確認記録を作る</button>
+  <output id="verify-result" for="verify-url verify-sha" role="status">URLとコミットIDを入力し、確認済みの項目を選んでください。</output>
+</form>
+<details><summary>手書き用テンプレートと入力例</summary>
+<pre>確認日時：
+公開URL：
+公開用ブランチとコミットID：
+GitHub反映（確認済み／未確認）：
+デプロイ（成功／失敗／未確認）：
+公開画面（確認済み／未確認）：
+公開画面で照合した一文：
+内部リンク・HTTP 404の確認結果：</pre>
+<p>たとえばGitHubの公開用ブランチとデプロイ管理画面だけを確認した段階では、最初の2項目を選びます。公開URLで直した一文を読めるまでは、本文の確認を「未確認」として残せます。</p>
+</details>
+</section>
 <p>この道具はURLへアクセスしたり、デプロイの成否を自動判定したりしません。自分で観察した結果を整理するためのものです。GitHubでは各コミットをSHAで識別できます。Cloudflare WorkersのGit連携では、接続したリポジトリへのpushを起点にビルドとデプロイを行い、Git側でもビルド状態を確認できます。仕様は変更されるため、<a href="https://docs.github.com/en/pull-requests/reference/commits">GitHub DocsのCommits</a>と<a href="https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/">Cloudflare WorkersのGit integration</a>も確認してください。</p>
 <h2 id="record">6. 「完了」の根拠を残す</h2><p>確認メモには、公開URL、変更が入ったコミット、デプロイ結果、公開画面で読めた変更箇所、確認日時を残します。スクリーンショットがあれば、見た目の比較にも使えます。画面を確認できない場合は「デプロイ成功・画面未確認」と記録し、両者を混ぜないようにします。</p><p>記事を追加するたびに同じ手順を使えば、「どこまで終わっているのか」が分かりやすくなります。最初はトップページ、追加記事、記事内リンクの3点から始めると、更新の取り違えや孤立した記事を見つけやすくなります。</p>
-<section class="related"><h2>関連する道具と読み物</h2><ul><li><a href="/speed-calculator">ファイル転送時間を計算する</a></li><li><a href="/about">萬洋紹介館の編集方針</a></li></ul></section></article></main>
+<section class="related"><h2>関連する道具と読み物</h2><ul><li><a href="/http-status-first-check">404・403・500の違いと確認順</a></li><li><a href="/about">萬洋紹介館の編集方針</a></li></ul></section></article></main>
 <div class="site-footer-offers" style="display:contents">
 <!-- A8.net common footer ad -->
 <aside class="site-a8-footer-ad" aria-label="PR・広告" style="box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;clear:both;width:144px;max-width:100%;margin:20px auto;padding:10px 12px;gap:5px;border:1px solid #d8d8d8;border-radius:8px;background:#fff;color:#555;text-align:center;font:12px/1.4 system-ui,sans-serif;flex-shrink:0;">
@@ -43,6 +72,62 @@
 </aside>
 <!-- /A8.net common footer ad -->
 </div>
-<script>(()=>{const form=document.getElementById('verify-form');const result=document.getElementById('verify-result');const labels={deploy:'対象コミットのデプロイ成功',content:'公開URLで変更後の本文',nav:'サイト内リンクからの移動',missing:'存在しないURLの404相当応答'};form.addEventListener('submit',event=>{event.preventDefault();const url=form.elements.url.value.trim();const sha=form.elements.sha.value.trim();let parsed;try{parsed=new URL(url);if(!/^https?:$/.test(parsed.protocol))throw new Error();}catch(error){result.textContent='公開URLは https:// または http:// から入力してください。';return;}if(!/^[0-9a-f]{7,40}$/i.test(sha)){result.textContent='コミットIDは0〜9・a〜fの7〜40文字で入力してください。';return;}const checked=new Set([...form.querySelectorAll('input[name="check"]:checked')].map(input=>input.value));const confirmed=Object.keys(labels).filter(key=>checked.has(key)).map(key=>'・'+labels[key]);const pending=Object.keys(labels).filter(key=>!checked.has(key)).map(key=>'・'+labels[key]);const now=new Intl.DateTimeFormat('ja-JP',{dateStyle:'medium',timeStyle:'short'}).format(new Date());result.textContent=['公開確認記録',`確認日時：${now}`,`公開URL：${parsed.href}`,`コミットID：${sha.toLowerCase()}`,'','確認済み',confirmed.length?confirmed.join('\n'):'・なし','','未確認',pending.length?pending.join('\n'):'・なし'].join('\n');});})();</script>
+<script>
+(() => {
+  const form = document.getElementById('verify-form');
+  const urlInput = document.getElementById('verify-url');
+  const shaInput = document.getElementById('verify-sha');
+  const result = document.getElementById('verify-result');
+  const labels = {
+    github: 'GitHubの公開用ブランチに変更が入ったこと',
+    deploy: '対象コミットのデプロイ成功',
+    content: '公開URLで変更後の本文',
+    nav: 'サイト内リンクからの移動',
+    missing: '存在しないURLでHTTP 404'
+  };
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const url = urlInput.value.trim();
+    const sha = shaInput.value.trim();
+    let parsed;
+    try {
+      parsed = new URL(url);
+    } catch {
+      parsed = null;
+    }
+
+    if (!/^https?:\/\//i.test(url) || !parsed || parsed.username || parsed.password) {
+      result.textContent = '公開URLは https:// または http:// で始まる、認証情報を含まないURLを入力してください。';
+      urlInput.focus();
+      return;
+    }
+    if (!/^[0-9a-f]{7,40}$/i.test(sha)) {
+      result.textContent = 'コミットIDは0〜9・a〜fの7〜40文字で入力してください。';
+      shaInput.focus();
+      return;
+    }
+
+    const confirmed = [];
+    const pending = [];
+    for (const checkbox of form.querySelectorAll('input[type="checkbox"]')) {
+      const list = checkbox.checked ? confirmed : pending;
+      list.push('・' + labels[checkbox.value]);
+    }
+    const now = new Intl.DateTimeFormat('ja-JP', {dateStyle: 'medium', timeStyle: 'short'}).format(new Date());
+    result.textContent = [
+      '公開確認記録',
+      '確認日時（端末の時刻）：' + now,
+      '公開URL：' + parsed.href,
+      'コミットID：' + sha.toLowerCase(),
+      '', '確認済み', confirmed.join('\n') || '・なし',
+      '', '未確認', pending.join('\n') || '・なし'
+    ].join('\n');
+  });
+
+  form.hidden = false;
+  document.getElementById('verify-fallback').hidden = true;
+})();
+</script>
 <script defer src="/seasonal-offer.js"></script>
 <footer class="site-footer gor-footer"><p>萬洋紹介館｜IT・Web運営と通信の実用ガイド</p><div class="footer-links"><a href="/about">運営者情報</a><a href="/privacy">プライバシーポリシー</a><a href="/contact">お問い合わせ</a><a href="/#all-articles">記事一覧</a></div><p>本サイトにはPR（アフィリエイト広告）を含む記事があります。</p><small>© 2026 とと（なんでも紹介屋さん）</small></footer></body></html>
