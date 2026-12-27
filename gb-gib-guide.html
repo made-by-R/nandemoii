@@ -17,11 +17,11 @@
 <meta property="og:image:height" content="630">
 <link rel="stylesheet" href="/article-covers.css">
 <link rel="stylesheet" href="/library-theme.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"GBとGiBは何が違う？1 TBが約931 GiBになる理由と確認手順","description":"GBとGiBの違いをバイト数と式で整理。ブラウザ内で動く換算機に任意の値を入力し、結果を再現できます。","datePublished":"2026-09-21","dateModified":"2026-12-09","mainEntityOfPage":"https://11gor.com/gb-gib-guide","author":{"@type":"Organization","name":"萬洋紹介館"},"publisher":{"@type":"Organization","name":"萬洋紹介館"}}</script><style>body .site-footer.gor-footer{box-sizing:border-box;display:block;clear:both;width:100%;height:auto;padding:26px 16px;background:#453124;color:#fff5e5;text-align:center;font:14px/1.8 system-ui,sans-serif;overflow-wrap:anywhere}.site-footer.gor-footer .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:10px auto}.site-footer.gor-footer .footer-links a{color:#ffe4bc;margin:0;text-decoration:underline;text-underline-offset:3px}.site-footer.gor-footer p,.site-footer.gor-footer small{color:inherit;margin:5px auto}</style></head>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"GBとGiBは何が違う？1 TBが約931 GiBになる理由と確認手順","description":"GBとGiBの違いをバイト数と式で整理。ブラウザ内で動く換算機に任意の値を入力し、結果を再現できます。","datePublished":"2026-09-21","dateModified":"2026-12-28","mainEntityOfPage":"https://11gor.com/gb-gib-guide","author":{"@type":"Organization","name":"萬洋紹介館"},"publisher":{"@type":"Organization","name":"萬洋紹介館"}}</script><style>body .site-footer.gor-footer{box-sizing:border-box;display:block;clear:both;width:100%;height:auto;padding:26px 16px;background:#453124;color:#fff5e5;text-align:center;font:14px/1.8 system-ui,sans-serif;overflow-wrap:anywhere}.site-footer.gor-footer .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:10px auto}.site-footer.gor-footer .footer-links a{color:#ffe4bc;margin:0;text-decoration:underline;text-underline-offset:3px}.site-footer.gor-footer p,.site-footer.gor-footer small{color:inherit;margin:5px auto}</style></head>
 <body><header class="site-header"><div class="header-inner"><div class="site-title"><a href="/">萬洋紹介館</a></div><p class="site-description">日常の疑問を、具体例と小さな道具で解く。</p></div><nav class="global-nav" aria-label="メイン"><ul><li><a href="/">ホーム・記事一覧</a></li><li><a href="/speed-calculator">通信速度計算機</a></li><li><a href="/about">当サイトについて</a></li><li><a href="/contact">お問い合わせ</a></li></ul></nav></header>
 <main class="guide-main"><article><h1>GBとGiBは何が違う？1 TBが約931 GiBになる理由と確認手順</h1>
 <figure class="article-cover"><img src="/images/og/gb-gib-guide.png" width="1200" height="630" alt="GBとGiBは何が違う？1 TBが約931 GiBになる理由と確認手順の記事表紙" decoding="async" fetchpriority="high"></figure>
-<p class="meta">執筆・編集：萬洋紹介館　公開：<time datetime="2026-09-21">2026年9月21日</time>　更新：<time datetime="2026-12-09">2026年12月9日</time></p>
+<p class="meta">執筆・編集：萬洋紹介館　公開：<time datetime="2026-09-21">2026年9月21日</time>　更新：<time datetime="2026-12-28">2026年12月28日</time></p>
 <p class="intro">1 TBを二進の単位に換算すると約931.32 GiBです。これは単位を変えて同じバイト数を表した値であり、その換算だけでデータが消えたわけではありません。</p>
 <p>容量の違いを調べるときは、「単位が違う」「一部をシステムが使っている」「すでにファイルがある」を分けます。3つを混ぜて考えると、表示上の差と、本当に使っている領域を区別しにくくなります。</p>
 <nav class="toc" aria-label="目次"><strong>目次</strong><ol><li><a href="#definition">GBとGiBの定義</a></li><li><a href="#convert">1 TBの換算例</a></li><li><a href="#unit-converter-heading">GB・GiB換算機</a></li><li><a href="#check">容量を調べる順序</a></li><li><a href="#download">転送時間への影響</a></li></ol></nav>
@@ -45,6 +45,10 @@
 <p id="unit-result" class="unit-result" role="status" aria-live="polite">1 GB = 0.9313225746 GiB（1,000,000,000 B）</p>
 <p class="formula-note">計算式：GB→GiBは「GB × 1,000,000,000 ÷ 1,073,741,824」、GiB→GBは「GiB × 1,073,741,824 ÷ 1,000,000,000」です。</p>
 <p class="formula-note">2026年12月9日に計算関数を検証し、1 GB = 0.9313225746 GiB、1 GiB = 1.073741824 GB、1,000 GB = 931.3225746155 GiBになることを確認しました。表示は小数第10位までに丸め、計算自体は丸め前の値で行います。</p>
+<h3>空き160 GiBで、必要容量162.5 GBは足りる？</h3>
+<ol><li>換算する値に「160」を入力し、入力単位を「GiB（2進）」にして「換算する」を押します。</li>
+<li>結果の171.79869184 GBを、<a href="/backup-restore-check#backup-capacity">バックアップ容量計算機</a>の必要容量162.5 GBと比較します。単位をそろえると、この例では約9.30 GBの差があります。</li></ol>
+<p>容量計算機の「空き容量の割合」を指定して必要容量を求めた場合は、その分をここで再度差し引く必要はありません。保存先は製品の公称容量ではなく、バックアップに実際に使える空き容量を確認してください。</p>
 </section>
 <h2 id="check">4. 数字が違うときの確認はこの順序で</h2><ol><li><strong>何を比較しているかをそろえる。</strong>ストレージ全体の容量、パーティションの容量、空き容量、特定のファイルの容量は別の値です。</li><li><strong>表示の単位を確認する。</strong>GB・GiB・バイトのどれかを記録します。GBというラベルだけで計算方法が分からなければ、使用中のOSやソフトの説明を確認します。</li><li><strong>バイト数に直して比較する。</strong>GBなら10の9乗、GiBなら2の30乗を掛けます。これで単位による差を取り除けます。</li><li><strong>残った差を調べる。</strong>フォーマットや管理領域、パーティション構成、保存済みのファイルなどを確認します。容量だけを理由に初期化せず、必要なデータを保護したうえで調べてください。</li></ol>
 <p>たとえば「1 TBの製品」と「空き850 GiB」を直接比べても、何が原因かは決まりません。総容量をそろえた後に、使用済み容量や管理領域を確認する必要があります。換算は診断の出発点であり、機器の状態を判定する検査ではありません。</p>
@@ -64,9 +68,13 @@
   }
   form.addEventListener('submit',function(event){
     event.preventDefault();
-    const value=Number(valueInput.value);
+    const value=valueInput.valueAsNumber;
     if(!Number.isFinite(value)||value<0){result.textContent='0以上の数値を入力してください。';return;}
     const converted=convert(value,fromInput.value);
+    if (!Number.isFinite(converted.bytes)) {
+      result.textContent = '数値が大きすぎて換算できません。小さい値を入力してください。';
+      return;
+    }
     result.textContent=number.format(value)+' '+fromInput.value+' = '+number.format(converted.converted)+' '+converted.to+'（'+bytesNumber.format(converted.bytes)+' B）';
   });
 })();
