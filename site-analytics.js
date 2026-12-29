@@ -30,7 +30,7 @@
     const hostname = destination.hostname.toLowerCase();
     const rel = new Set((link.getAttribute('rel') || '').toLowerCase().split(/\s+/).filter(Boolean));
     let network = '';
-    if (hostname === 'amzn.to' || hostname === 'amazon.co.jp' || hostname.endsWith('.amazon.co.jp')) {
+    if (hostname === 'link.amazon' || hostname === 'amzn.to' || hostname === 'amazon.co.jp' || hostname.endsWith('.amazon.co.jp')) {
       network = 'amazon';
     } else if (hostname === 'a8.net' || hostname.endsWith('.a8.net')) {
       network = 'a8';
@@ -41,6 +41,8 @@
 
     window.gtag('event', 'affiliate_click', {
       affiliate_network: network,
+      article_path: location.pathname,
+      ad_placement: link.closest('[data-placement]')?.dataset.placement || 'article',
       link_domain: hostname,
       link_text: (link.getAttribute('aria-label') || link.textContent || '').trim().slice(0, 80),
       transport_type: 'beacon'
