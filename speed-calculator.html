@@ -49,7 +49,7 @@ h1,h2,.brand{font-family:"Shippori Mincho","Yu Mincho",serif}h1{font-size:clamp(
 <div class="field"><label for="speed">通信速度</label><div class="control"><input id="speed" type="number" inputmode="decimal" min="0.000001" max="1000000000" step="any" value="100" aria-describedby="speed-hint"><select id="speed-unit" aria-label="通信速度の単位"><option>Mbps</option><option>Gbps</option><option>MB/s</option></select></div><div class="presets" aria-label="通信速度の入力例"><button type="button" data-speed="30">30 Mbps</button><button type="button" data-speed="100">100 Mbps</button><button type="button" data-speed="1000">1 Gbps</button></div><p id="speed-hint" class="hint">実測値を入れると、より実態に近い目安になります。</p></div>
 <div class="field"><label for="size">ダウンロードする容量</label><div class="control"><input id="size" type="number" inputmode="decimal" min="0.000001" max="1000000000" step="any" value="1"><select id="size-unit" aria-label="ファイル容量の単位"><option>GB</option><option>MB</option><option>GiB</option><option>MiB</option></select></div><div class="presets" aria-label="容量の入力例"><button type="button" data-size="1">1 GB</button><button type="button" data-size="10">10 GB</button><button type="button" data-size="50">50 GB</button></div></div>
 <p class="hint">入力した数値はブラウザー内で計算します。速度を実際に測るツールではありません。</p></div>
-<div class="results" role="status" aria-live="polite" aria-atomic="true"><p class="step">02 / 計算結果</p><p class="result-label">ダウンロード時間の目安</p><div class="big" id="time">—</div><div class="conversion"><p id="converted">—</p></div><p class="note">入力した速度が一定で続く場合の計算値です。通信の混雑・処理待ちなどによって、実際の所要時間は変わります。</p><p class="error" id="error"></p></div>
+<div class="results" role="status" aria-live="polite" aria-atomic="true"><p class="step">02 / 計算結果</p><p class="result-label">ダウンロード時間の目安</p><div class="big" id="time">—</div><div class="conversion"><p id="converted">—</p></div><p class="note">入力した速度が一定で続く場合の計算値です。1秒以上の端数は秒単位で切り上げます。通信の混雑・処理待ちなどによって、実際の所要時間は変わります。</p><p class="error" id="error"></p></div>
 </section>
 <noscript><p>計算にはJavaScriptを有効にしてください。手計算する場合は、下の計算式をご利用ください。</p></noscript>
 <div class="gor-lab"><h3>実際にかかった時間から、平均速度を逆算する</h3><p>上の容量と通信速度を使います。ダウンロード開始から完了までの秒数を入力すると、待ち時間も含めた平均速度と、入力した速度に対する割合が分かります。</p><label>実際の所要時間（秒）<input type="number" id="lab-sec" min="0.001" max="1000000000" step="any" inputmode="decimal" placeholder="例　125"></label><output id="lab-result" aria-live="polite"></output><p>計算例　1 GBを125秒で取得すると、8,000 Mb ÷ 125秒 ＝ 64 Mbps。入力速度が100 Mbpsなら64%です。1 GiBなら同じ125秒でも約68.72 Mbpsになります。</p><p>100%を超えたら、まずGBとGiB、MbpsとMB/s、計測区間を確認してください。この割合だけで回線の品質や遅延の原因は判断できません。</p><noscript>操作にはJavaScriptが必要です。</noscript></div><script>(()=>{"use strict";const el=id=>document.getElementById(id);
@@ -64,6 +64,15 @@ const avg=bytes*8/1e6/t,fmt=n=>n<0.01?n.toExponential(2):n.toLocaleString('ja-JP
 result.textContent='平均 '+fmt(avg)+' Mbps（'+fmt(avg/8)+' MB/s）／入力速度の '+fmt(100*avg/ref)+'%';}
 ['lab-sec','speed','speed-unit','size','size-unit'].forEach(id=>el(id).addEventListener('input',update));document.querySelectorAll('[data-speed],[data-size]').forEach(b=>b.addEventListener('click',()=>queueMicrotask(update)));update();})();</script>
 <section class="below"><div><h2>「b」と「B」で、8倍違う。</h2><p>小文字のbはビット、大文字のBはバイト。1バイトは8ビットなので、100 Mbpsは12.5 MB/sです。単位をそろえて比較すると、数字の違いに迷いません。</p><div class="formula">MB/s = Mbps ÷ 8<br>時間（秒）= 容量（MB）÷ 速度（MB/s）</div></div><div><h2>GBとGiBも、少し違う。</h2><p>この計算機では1 GB = 1,000 MB、1 MB = 1,000,000バイトとして計算します。GiBとMiBは2の累乗に基づく単位です（1 GiB = 1,073,741,824バイト）。画面に書かれた単位に合わせて選んでください。</p><p>単位の根拠：<a href="https://physics.nist.gov/cuu/Units/binary.html">NIST：Prefixes for binary multiples</a></p></div></section>
+<section id="size-from-bytes" aria-labelledby="size-from-bytes-title">
+<h2 id="size-from-bytes-title">容量の単位が曖昧なときは、バイト数から入力する</h2>
+<p>ファイルの詳細に丸められた容量とバイト数の両方が表示されている場合は、バイト数を使うと入力単位をそろえられます。</p>
+<ol>
+<li>例として、詳細に <strong>1,073,741,824 バイト</strong>と表示されたファイルを考えます。バイト数を1,000,000で割ると、1,073.741824 MBです。</li>
+<li>上の計算機で通信速度を <strong>100 Mbps</strong>、容量を <strong>1073.741824 MB</strong>にします。小数点は半角のピリオドで入力します。</li>
+<li>目安は <strong>1分26秒</strong>です。同じバイト数を表す <strong>1 GiB</strong>でも同じ結果になります。丸めた表示から <strong>1 GB</strong>と入力すると <strong>1分20秒</strong>になります。</li>
+</ol>
+</section>
 <section class="related"><h2>もう少し、ネットの仕組みを知る</h2><a href="/mbps-download-guide">MbpsとMB/sの解説を読む ↗</a><a href="/gb-gib-guide">GBとGiBの違いを確認する ↗</a></section>
 </main>
 
